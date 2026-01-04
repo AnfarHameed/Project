@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pat | Premium Real Estate & Hospitality</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navbar Container -->
+    <div id="navbar-container"></div>
+
+    <!-- Hero Section -->
+    <header class="hero"
+        style="background: url('assets/images/hero_bg.png') no-repeat center center/cover; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4);"></div>
+
+        <div class="container" style="position: relative; z-index: 2; width: 100%;">
+            <div class="glass-card fade-in"
+                style="max-width: 800px; margin: 0 auto; text-align: center; padding: 40px;">
+                <h1 style="font-size: 3rem; margin-bottom: 20px; color: #fff;">Discover Your <span
+                        class="text-gold">Dream
+                        Life</span></h1>
+                <p style="font-size: 1.2rem; margin-bottom: 30px; color: #ddd;">Exclusive Properties & Luxury Stays
+                    Worldwide</p>
+
+                <div class="search-bar search-glass"
+                    style="padding: 10px; border-radius: 50px; display: flex; align-items: center;">
+                    <i class="fas fa-search" style="margin-left: 15px;"></i>
+                    <input type="text" id="home-search-input" placeholder="Search by location, property type..."
+                        style="border: none; padding: 10px 15px; flex: 1; outline: none; font-size: 1rem;">
+                    <button id="home-search-btn" class="btn btn-gold animate">Search</button>
+                </div>
+
+                <div style="margin-top: 30px; display: flex; justify-content: center; gap: 20px;">
+                    <a href="properties.html" class="btn btn-outline" style="color: #fff; border-color: #fff;">Buy
+                        Properties</a>
+                    <a href="stays.html" class="btn btn-outline" style="color: #fff; border-color: #fff;">Book Stays</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- News Intelligence Engine View (Hidden by default) -->
+    <div id="news-view" class="section" style="display: none; padding-top: 100px; min-height: 100vh;">
+        <div class="container">
+            <h2 class="text-gold" style="text-align: center; margin-bottom: 10px;">Market Intelligence</h2>
+            <p style="text-align: center; margin-bottom: 40px; color: var(--text-muted);">Real-time global real estate
+                insights.</p>
+
+            <div id="news-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+                <!-- News Cards injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Properties -->
+    <section class="section" style="padding: 80px 0;">
+        <div class="container">
+            <h2 class="text-gold" style="text-align: center; margin-bottom: 10px;">Exclusive Listings</h2>
+            <p style="text-align: center; margin-bottom: 50px; color: var(--text-muted);">Handpicked properties for the
+                discerning buyer.</p>
+            <div id="featured-properties"></div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="properties.html" class="btn btn-outline">View All Properties</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Stays -->
+    <section class="section" style="padding: 80px 0; background: rgba(255,255,255,0.02);">
+        <div class="container">
+            <h2 class="text-gold" style="text-align: center; margin-bottom: 10px;">Luxury Escapes</h2>
+            <p style="text-align: center; margin-bottom: 50px; color: var(--text-muted);">Unforgettable stays in the
+                world's most beautiful locations.</p>
+            <div id="featured-stays"></div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="stays.html" class="btn btn-outline">View All Stays</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/audio.js"></script>
+    <script src="assets/js/news-engine.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('home-search-input');
+            const searchBtn = document.getElementById('home-search-btn');
+
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (query) {
+                    window.location.href = `properties.html?search=${encodeURIComponent(query)}`;
+                }
+            }
+
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+        });
+    </script>
+</body>
+
+</html>

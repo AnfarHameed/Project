@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Properties | Pat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body>
+
+    <div id="navbar-container"></div>
+
+    <div id="navbar-container"></div>
+
+    <div class="container-fluid properties-split-view" style="padding-top: 80px;">
+        <div class="row" style="margin: 0;">
+            <!-- List View -->
+            <div class="col-lg-7 props-list-column"
+                style="padding: 30px; height: calc(100vh - 80px); overflow-y: auto;">
+                <!-- Header & Filters -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                    <h1 class="text-gold" style="margin: 0;">Properties</h1>
+                    <div class="glass"
+                        style="padding: 10px 20px; border-radius: 30px; display: flex; gap: 20px; align-items: center;">
+                        <!-- Location Search -->
+                        <div
+                            style="display: flex; align-items: center; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 5px 15px;">
+                            <i class="fas fa-search" style="color: #aaa;"></i>
+                            <input type="text" id="location-input" placeholder="Search location, type..."
+                                style="background: transparent; border: none; color: var(--text-color); outline: none; margin-left: 10px; width: 150px;">
+                            <i class="fas fa-location-arrow" id="btn-near-me" title="Use my location"
+                                style="color: var(--gold); cursor: pointer; margin-left: 10px;"></i>
+                        </div>
+                        <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.2);"></div>
+
+                        <select id="status-filter"
+                            style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                            <option value="all">All Status</option>
+                            <option value="sale" style="color: #000;">Buy</option>
+                            <option value="rent" style="color: #000;">Rent</option>
+                        </select>
+                        <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+                        <select id="category-filter"
+                            style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                            <option value="all">All Collections</option>
+                            <option value="premium" style="color: #000;">Premium Only</option>
+                            <option value="standard" style="color: #000;">Standard Only</option>
+                        </select>
+                        <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+                        <select id="type-filter"
+                            style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                            <option value="all">All Types</option>
+                            <option value="Apartment" style="color: #000;">Apartment</option>
+                            <option value="Villa" style="color: #000;">Villa</option>
+                            <option value="Mansion" style="color: #000;">Mansion</option>
+                            <option value="Land" style="color: #000;">Land</option>
+                        </select>
+                        <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+
+                        <div style="position: relative;">
+                            <select id="price-filter"
+                                style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                                <option value="all">Price Range</option>
+                                <option value="0-10000" style="color: #000;">Below 10k</option>
+                                <option value="10000-25000" style="color: #000;">10k - 25k</option>
+                                <option value="25000-50000" style="color: #000;">25k - 50k</option>
+                                <option value="50000-100000" style="color: #000;">50k - 100k</option>
+                                <option value="100000-500000" style="color: #000;">100k - 500k</option>
+                                <option value="500000-1000000" style="color: #000;">500k - 1M</option>
+                                <option value="1000000-5000000" style="color: #000;">1M - 5M</option>
+                                <option value="5000000-999999999" style="color: #000;">5M+</option>
+                                <option value="custom" style="color: #000; font-weight: bold;">Custom...</option>
+                            </select>
+
+                            <!-- Custom Price Popup -->
+                            <div id="custom-price-container"
+                                style="display: none; position: absolute; top: 40px; left: 0; background: #222; padding: 15px; border-radius: 10px; border: 1px solid var(--gold); z-index: 100; width: 220px; box-shadow: 0 5px 15px rgba(0,0,0,0.5);">
+                                <div style="margin-bottom: 10px;">
+                                    <label style="font-size: 0.8rem; color: #aaa;">Min Price</label>
+                                    <input type="number" id="min-price" placeholder="0"
+                                        style="width: 100%; padding: 5px; background: rgba(255,255,255,0.1); border: 1px solid #444; color: #fff; border-radius: 4px;">
+                                </div>
+                                <div style="margin-bottom: 10px;">
+                                    <label style="font-size: 0.8rem; color: #aaa;">Max Price</label>
+                                    <input type="number" id="max-price" placeholder="Any"
+                                        style="width: 100%; padding: 5px; background: rgba(255,255,255,0.1); border: 1px solid #444; color: #fff; border-radius: 4px;">
+                                </div>
+                                <button id="apply-price" class="btn btn-gold"
+                                    style="width: 100%; padding: 5px; font-size: 0.9rem;">Apply</button>
+                            </div>
+                        </div>
+
+                        <div style="width: 1px; background: rgba(255,255,255,0.2);"></div>
+                        <select id="sort-filter"
+                            style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                            <option value="all">Sort By</option>
+                            <option value="low-high" style="color: #000;">Price: Low to High</option>
+                            <option value="high-low" style="color: #000;">Price: High to Low</option>
+                            <option value="distance" style="color: #000; display: none;" id="opt-distance">Distance
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Premium Section -->
+                <div id="section-premium" style="margin-bottom: 60px;">
+                    <h2 class="text-gold"
+                        style="font-family: 'Playfair Display', serif; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 10px;">
+                        Premium Collection</h2>
+                    <div id="premium-list"></div>
+                </div>
+
+                <!-- Standard Section -->
+                <div id="section-standard">
+                    <h2 class="text-gold"
+                        style="font-family: 'Playfair Display', serif; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 10px;">
+                        Standard Listings & Land</h2>
+                    <div id="standard-list"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Map View -->
+        <div class="col-lg-5" style="padding: 0; height: calc(100vh - 80px); position: sticky; top: 80px;">
+            <div id="map" style="width: 100%; height: 100%;"></div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- MAP INTEGRATION (Must be first) ---
+            // --- MAP INTEGRATION (Safe Init) ---
+            let map = null;
+            try {
+                const mapElement = document.getElementById('map');
+                if (mapElement) {
+                    map = L.map('map', { zoomControl: false }).setView([20, 0], 2);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                        subdomains: 'abcd',
+                        maxZoom: 20
+                    }).addTo(map);
+                } else {
+                    console.warn("Map element not found, skipping map init.");
+                }
+            } catch (e) {
+                console.error("Leaflet init failed:", e);
+            }
+
+            const premiumContainer = document.getElementById('premium-list');
+            const standardContainer = document.getElementById('standard-list');
+            const statusFilter = document.getElementById('status-filter');
+            const categoryFilter = document.getElementById('category-filter');
+            const typeFilter = document.getElementById('type-filter');
+            const priceFilter = document.getElementById('price-filter');
+            const sortFilter = document.getElementById('sort-filter');
+            const locationInput = document.getElementById('location-input');
+            const btnNearMe = document.getElementById('btn-near-me');
+            const optDistance = document.getElementById('opt-distance');
+
+            // Custom Price Elements
+            const customPriceContainer = document.getElementById('custom-price-container');
+            const minPriceInput = document.getElementById('min-price');
+            const maxPriceInput = document.getElementById('max-price');
+            const applyPriceBtn = document.getElementById('apply-price');
+            let useCustomPrice = false;
+
+            // Initial render
+            renderAll(data.properties);
+
+            function renderAll(items) {
+                const premiumItems = items.filter(p => p.category === 'premium' || !p.category);
+                const standardItems = items.filter(p => p.category === 'standard');
+
+                app.renderListings(premiumContainer, premiumItems, 'property');
+                app.renderListings(standardContainer, standardItems, 'property');
+
+                document.getElementById('section-premium').style.display = premiumItems.length ? 'block' : 'none';
+                document.getElementById('section-standard').style.display = standardItems.length ? 'block' : 'none';
+
+                if (map) {
+                    try {
+                        updateMapMarkers(items);
+                    } catch (e) { console.warn("Marker update failed", e); }
+                }
+                attachHoverListeners();
+            }
+
+            function attachHoverListeners() {
+                const cards = document.querySelectorAll('.listing-card');
+                cards.forEach(card => {
+                    card.addEventListener('mouseenter', () => {
+                        // We need ID. The list rendering logic needs to ensure ID is on the card element
+                        // app.renderListings creates divs but might not set data-id on the wrapper perfectly accessible here
+                        // Let's rely on finding the button toggleSave inside which has ID
+                        const btn = card.querySelector('button[onclick*="toggleSave"]');
+                        if (btn) {
+                            const onclick = btn.getAttribute('onclick');
+                            const id = onclick.match(/'(\d+)'/)[1]; // toggleSave('1', event)
+
+                            if (markers[id]) {
+                                const marker = markers[id];
+                                map.flyTo(marker.getLatLng(), 16, { duration: 1.5 });
+                                marker.openPopup();
+                            }
+                        }
+                    });
+                });
+            }
+
+            function filterAndRender() {
+                let filtered = [...data.properties];
+                const status = statusFilter.value;
+                const category = categoryFilter.value;
+                const type = typeFilter.value;
+                const sort = sortFilter.value;
+                const priceRange = priceFilter.value;
+
+                // Status Filter
+                if (status !== 'all') {
+                    filtered = filtered.filter(p => {
+                        const pStatus = p.status || 'sale';
+                        return pStatus === status;
+                    });
+                }
+
+                // Category Filter
+                if (category !== 'all') {
+                    if (category === 'premium') filtered = filtered.filter(p => p.category === 'premium' || !p.category);
+                    else if (category === 'standard') filtered = filtered.filter(p => p.category === 'standard');
+                }
+
+                if (type !== 'all') {
+                    filtered = filtered.filter(p => p.type === type || (type === "Penthouse" && p.title.includes("Penthouse")));
+                }
+
+                // Price Filter
+                if (priceRange !== 'all') {
+                    let min = 0;
+                    let max = Infinity;
+
+                    if (priceRange === 'custom') {
+                        if (useCustomPrice) {
+                            if (minPriceInput.value) min = parseInt(minPriceInput.value);
+                            if (maxPriceInput.value) max = parseInt(maxPriceInput.value);
+                        } else {
+                            // If custom selected but not applied yet, don't filter or wait? 
+                            // Actually, let's treat it as no filter until applied
+                        }
+                    } else {
+                        const parts = priceRange.split('-');
+                        min = parseInt(parts[0]);
+                        max = parseInt(parts[1]);
+                    }
+
+                    if (priceRange !== 'custom' || useCustomPrice) {
+                        filtered = filtered.filter(p => {
+                            const priceVal = parsePrice(p.price);
+                            return priceVal >= min && priceVal <= max;
+                        });
+                    }
+                }
+
+                // General Search (Location, Title, Type)
+                const searchTerm = locationInput.value.toLowerCase();
+                if (searchTerm) {
+                    filtered = filtered.filter(p =>
+                        (p.location && p.location.toLowerCase().includes(searchTerm)) ||
+                        (p.title && p.title.toLowerCase().includes(searchTerm)) ||
+                        (p.type && p.type.toLowerCase().includes(searchTerm))
+                    );
+                }
+
+                // Sort
+                if (sort === 'low-high') {
+                    filtered.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+                } else if (sort === 'high-low') {
+                    filtered.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+                } else if (sort === 'distance') {
+                    filtered.sort((a, b) => (a.distance || 99999) - (b.distance || 99999));
+                }
+
+                renderAll(filtered);
+            }
+
+            function parsePrice(priceStr) {
+                // Remove non-numeric chars except . (not really needed for int)
+                // Also handle "2,000/mo" -> 2000
+                return parseInt(priceStr.replace(/[^0-9]/g, ''));
+            }
+
+            // Event Listeners
+            statusFilter.addEventListener('change', filterAndRender);
+            categoryFilter.addEventListener('change', filterAndRender);
+            typeFilter.addEventListener('change', filterAndRender);
+            sortFilter.addEventListener('change', filterAndRender);
+            locationInput.addEventListener('input', filterAndRender);
+
+            // Price Filter Listeners
+            priceFilter.addEventListener('change', (e) => {
+                if (e.target.value === 'custom') {
+                    customPriceContainer.style.display = 'block';
+                    useCustomPrice = false; // Wait for apply
+                } else {
+                    customPriceContainer.style.display = 'none';
+                    useCustomPrice = false;
+                    filterAndRender();
+                }
+            });
+
+            applyPriceBtn.addEventListener('click', () => {
+                useCustomPrice = true;
+                customPriceContainer.style.display = 'none';
+                // Keep 'custom' selected in dropdown
+                filterAndRender();
+            });
+
+            // Near Me Logic
+            btnNearMe.addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    btnNearMe.style.opacity = '0.5';
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+
+                        data.properties.forEach(p => {
+                            if (p.lat && p.lng) {
+                                p.distance = app.calculateDistance(userLat, userLng, p.lat, p.lng);
+                            }
+                        });
+
+                        optDistance.style.display = 'block';
+                        sortFilter.value = 'distance';
+                        locationInput.value = '';
+                        btnNearMe.style.opacity = '1';
+                        filterAndRender();
+
+                    }, (error) => {
+                        alert('Error getting location: ' + error.message);
+                        btnNearMe.style.opacity = '1';
+                    });
+                } else {
+                    alert("Geolocation is not supported by this browser.");
+                }
+            });
+
+            // Handle URL Search Param
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParam = urlParams.get('search');
+            if (searchParam) {
+                if (locationInput) {
+                    locationInput.value = decodeURIComponent(searchParam);
+                    filterAndRender();
+                }
+            }
+
+            const markers = {}; // Store markers by ID
+
+            function updateMapMarkers(items) {
+                // Clear existing markers
+                if (window.markerLayer) window.markerLayer.clearLayers();
+                window.markerLayer = L.layerGroup().addTo(map);
+
+                const bounds = L.latLngBounds();
+
+                items.forEach(p => {
+                    if (p.lat && p.lng) {
+                        const priceShort = formatPriceShort(p.price);
+
+                        const icon = L.divIcon({
+                            className: 'custom-pin', // dummy class, real style is in html
+                            html: `<div class="price-pin" id="pin-${p.id}">${priceShort}</div>`,
+                            iconSize: [60, 30],
+                            iconAnchor: [30, 30]
+                        });
+
+                        const marker = L.marker([p.lat, p.lng], { icon: icon })
+                            .bindPopup(`
+                                <div style="text-align: center;">
+                                    <img src="${p.image}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 5px; margin-bottom: 5px;">
+                                    <strong>${p.title}</strong><br>
+                                    <span style="color: var(--gold);">${p.price}</span>
+                                </div>
+                            `);
+
+                        marker.on('click', () => {
+                            marker.openPopup();
+                        });
+
+                        window.markerLayer.addLayer(marker);
+                        bounds.extend([p.lat, p.lng]);
+                        markers[p.id] = marker;
+                    }
+                });
+
+                if (items.length > 0) {
+                    map.fitBounds(bounds, { padding: [50, 50] });
+                }
+            }
+
+            function formatPriceShort(price) {
+                if (!price) return '';
+                let p = price.replace(/,/g, '').replace('$', '');
+                let isMonth = false;
+                if (p.includes('/month')) {
+                    isMonth = true;
+                    p = p.replace('/month', '');
+                }
+
+                let val = parseInt(p);
+                if (isNaN(val)) return price;
+
+                if (val >= 1000000) {
+                    val = (val / 1000000).toFixed(1) + 'M';
+                } else if (val >= 1000) {
+                    val = (val / 1000).toFixed(0) + 'k';
+                }
+
+                return '$' + val + (isMonth ? '/mo' : '');
+            }
+        });
+    </script>
+</body>
+
+</html>

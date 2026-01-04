@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Pat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body
+    style="height: 100vh; display: flex; align-items: center; justify-content: center; background: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2053&auto=format&fit=crop') no-repeat center center/cover;">
+
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6);"></div>
+
+    <div class="glass-card fade-in"
+        style="width: 100%; max-width: 400px; position: relative; z-index: 2; padding: 40px;">
+        <h2 style="text-align: center; margin-bottom: 30px; color: var(--gold);">Pat</h2>
+
+        <form id="login-form">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">Email Address</label>
+                <div
+                    style="background: rgba(255,255,255,0.1); border-radius: 5px; padding: 0 15px; display: flex; align-items: center;">
+                    <i class="fas fa-envelope" style="color: var(--text-muted);"></i>
+                    <input type="email" id="email" required
+                        style="width: 100%; background: transparent; border: none; padding: 12px; color: var(--text-color); outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">Password</label>
+                <div
+                    style="background: rgba(255,255,255,0.1); border-radius: 5px; padding: 0 15px; display: flex; align-items: center;">
+                    <i class="fas fa-lock" style="color: var(--text-muted);"></i>
+                    <input type="password" id="password" required
+                        style="width: 100%; background: transparent; border: none; padding: 12px; color: var(--text-color); outline: none;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" style="width: 100%; margin-bottom: 10px;">Login</button>
+            <button type="button" onclick="loginAnfar()" class="btn btn-outline"
+                style="width: 100%; margin-bottom: 15px; border-color: rgba(255,255,255,0.3); color: var(--text-muted);">Quick
+                Login
+                as Anfar</button>
+
+            <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+                Don't have an account? <a href="#" onclick="toggleAuth('register')"
+                    style="color: var(--gold);">Register</a>
+            </p>
+            <p style="text-align: center; font-size: 0.8rem; margin-top: 10px; color: #888;">
+                (Try: user@luxe.com / user)
+            </p>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="register-form" style="display: none;">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">Full Name</label>
+                <div
+                    style="background: rgba(255,255,255,0.1); border-radius: 5px; padding: 0 15px; display: flex; align-items: center;">
+                    <i class="fas fa-user" style="color: var(--text-muted);"></i>
+                    <input type="text" id="reg-name" required
+                        style="width: 100%; background: transparent; border: none; padding: 12px; color: var(--text-color); outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">Email Address</label>
+                <div
+                    style="background: rgba(255,255,255,0.1); border-radius: 5px; padding: 0 15px; display: flex; align-items: center;">
+                    <i class="fas fa-envelope" style="color: var(--text-muted);"></i>
+                    <input type="email" id="reg-email" required
+                        style="width: 100%; background: transparent; border: none; padding: 12px; color: var(--text-color); outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 5px; font-size: 0.9rem;">Password</label>
+                <div
+                    style="background: rgba(255,255,255,0.1); border-radius: 5px; padding: 0 15px; display: flex; align-items: center;">
+                    <i class="fas fa-lock" style="color: var(--text-muted);"></i>
+                    <input type="password" id="reg-password" required
+                        style="width: 100%; background: transparent; border: none; padding: 12px; color: var(--text-color); outline: none;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" style="width: 100%; margin-bottom: 15px;">Create Account</button>
+
+            <p style="text-align: center; font-size: 0.9rem; color: var(--text-muted);">
+                Already have an account? <a href="#" onclick="toggleAuth('login')" style="color: var(--gold);">Login</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- Toast Notification (Hidden) -->
+    <div id="toast"
+        style="position: fixed; top: 20px; right: 20px; background: #fff; color: #000; padding: 15px 25px; border-radius: 5px; transform: translateX(150%); transition: transform 0.3s ease; z-index: 3000;">
+        <i class="fas fa-check-circle" style="color: green;"></i> <span id="toast-msg">Login Successful</span>
+    </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script>
+        function loginAnfar() {
+            document.getElementById('email').value = 'anfar@pat.properties';
+            document.getElementById('password').value = 'user123';
+            document.querySelector('.btn-gold').click(); // Trigger submit
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const result = auth.login(email, password);
+
+            if (result.success) {
+                showToast('Login Successful!', true);
+                setTimeout(() => {
+                    window.location.href = result.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+                }, 1000);
+            } else {
+                showToast(result.message, false);
+            }
+        });
+
+        // Register Logic
+        document.getElementById('register-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+
+            const result = auth.register(name, email, password);
+
+            if (result.success) {
+                showToast('Registration Successful!', true);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                showToast(result.message, false);
+            }
+        });
+
+        function toggleAuth(mode) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const title = document.querySelector('h2');
+
+            if (mode === 'register') {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                title.innerText = "Create Account";
+                // simple fade effect reset
+                registerForm.classList.add('fade-in');
+            } else {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                title.innerText = "Pat";
+                loginForm.classList.add('fade-in');
+            }
+        }
+
+        function showToast(msg, success) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.style.transform = 'translateX(0)';
+            if (!success) toast.style.borderLeft = '4px solid red';
+            else toast.style.borderLeft = '4px solid green';
+
+            setTimeout(() => {
+                toast.style.transform = 'translateX(150%)';
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

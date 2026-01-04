@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stays | Pat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="navbar-container"></div>
+
+    <div class="container" style="padding-top: 120px; padding-bottom: 60px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <h1 class="text-gold" style="margin: 0;">Luxury Stays</h1>
+            <div class="glass"
+                style="padding: 10px 20px; border-radius: 30px; display: flex; gap: 20px; align-items: center;">
+                <!-- Location Search -->
+                <div
+                    style="display: flex; align-items: center; background: rgba(255,255,255,0.1); border-radius: 20px; padding: 5px 15px;">
+                    <i class="fas fa-search" style="color: #aaa;"></i>
+                    <input type="text" id="location-input" placeholder="City or location..."
+                        style="background: transparent; border: none; color: var(--text-color); outline: none; margin-left: 10px; width: 150px;">
+                    <i class="fas fa-location-arrow" id="btn-near-me" title="Use my location"
+                        style="color: var(--gold); cursor: pointer; margin-left: 10px;"></i>
+                </div>
+                <div style="width: 1px; height: 20px; background: rgba(255,255,255,0.2);"></div>
+
+                <select id="sort-filter"
+                    style="background: transparent; border: none; color: var(--text-color); outline: none;">
+                    <option value="all">Sort By</option>
+                    <option value="low-high" style="color: #000;">Price: Low to High</option>
+                    <option value="high-low" style="color: #000;">Price: High to Low</option>
+                    <option value="rating" style="color: #000;">Rating</option>
+                    <option value="distance" style="color: #000; display: none;" id="opt-distance">Distance</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="stays-list"></div>
+    </div>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('stays-list');
+            const sortFilter = document.getElementById('sort-filter');
+            const locationInput = document.getElementById('location-input');
+            const btnNearMe = document.getElementById('btn-near-me');
+            const optDistance = document.getElementById('opt-distance');
+
+            // Initial render
+            app.renderListings(container, data.stays, 'stay');
+
+            function filterAndRender() {
+                let filtered = [...data.stays];
+                const sort = sortFilter.value;
+                const locationTerm = locationInput.value.toLowerCase();
+
+                // Location Filter (Text)
+                if (locationTerm) {
+                    filtered = filtered.filter(s => s.location.toLowerCase().includes(locationTerm));
+                }
+
+                // Sorting
+                if (sort === 'low-high') {
+                    filtered.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+                } else if (sort === 'high-low') {
+                    filtered.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+                } else if (sort === 'rating') {
+                    filtered.sort((a, b) => b.rating - a.rating);
+                } else if (sort === 'distance') {
+                    filtered.sort((a, b) => (a.distance || 99999) - (b.distance || 99999));
+                }
+
+                // Subtype match logic is inherent if we had a filter, 
+                // but user asked for "sort by location where it shows hotel, lodge...", which implies list grouping or standard listing.
+                // Current render handles subtype badges.
+
+                app.renderListings(container, filtered, 'stay');
+            }
+
+            function parsePrice(priceStr) {
+                return parseInt(priceStr.replace(/[^0-9]/g, ''));
+            }
+
+            // Near Me Logic
+            btnNearMe.addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    btnNearMe.style.opacity = '0.5';
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+
+                        // Calculate distances
+                        data.stays.forEach(s => {
+                            if (s.lat && s.lng) {
+                                s.distance = app.calculateDistance(userLat, userLng, s.lat, s.lng);
+                            }
+                        });
+
+                        // Enable distance sort and select it
+                        optDistance.style.display = 'block';
+                        sortFilter.value = 'distance';
+
+                        // Clear text input if using near me (optional UX choice)
+                        locationInput.value = '';
+
+                        btnNearMe.style.opacity = '1';
+                        filterAndRender();
+
+                    }, (error) => {
+                        alert('Error getting location: ' + error.message);
+                        btnNearMe.style.opacity = '1';
+                    });
+                } else {
+                    alert("Geolocation is not supported by this browser.");
+                }
+            });
+
+            locationInput.addEventListener('input', filterAndRender);
+            sortFilter.addEventListener('change', filterAndRender);
+        });
+    </script>
+</body>
+
+</html>

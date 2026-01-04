@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Agents | Pat Real Estate</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .agent-card:hover .agent-img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar Container -->
+    <div id="navbar-container"></div>
+
+    <!-- Hero Section -->
+    <header
+        style="height: 60vh; background: url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2032&auto=format&fit=crop') no-repeat center center/cover; display: flex; align-items: center; justify-content: center; position: relative;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);"></div>
+        <div class="container" style="position: relative; z-index: 2; text-align: center;">
+            <h1 class="text-gold" style="font-size: 3.5rem; margin-bottom: 20px;">Our Trusted Advisors</h1>
+            <p style="font-size: 1.2rem; color: #ddd; max-width: 600px; margin: 0 auto;">Meet the experts dedicated to
+                finding your perfect luxury property.</p>
+        </div>
+    </header>
+
+    <div class="container" style="padding: 80px 0;">
+        <!-- Search Filter -->
+        <div style="margin-bottom: 40px; display: flex; justify-content: center;">
+            <div class="glass"
+                style="padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; width: 100%; max-width: 500px;">
+                <i class="fas fa-search" style="color: #aaa; margin-right: 15px;"></i>
+                <input type="text" id="agent-search" placeholder="Name or Role..."
+                    style="background: transparent; border: none; color: var(--text-color); outline: none; flex: 1; font-size: 1rem; border-right: 1px solid var(--glass-border); padding-right: 10px; margin-right: 10px; min-width: 0;">
+                <input type="text" id="agent-location-input" placeholder="Location..."
+                    style="background: transparent; border: none; color: var(--text-color); outline: none; flex: 1; font-size: 1rem; border-right: 1px solid var(--glass-border); padding-right: 10px; margin-right: 10px; min-width: 0;">
+
+                <select id="agent-sort"
+                    style="background: transparent; border: none; color: var(--gold); outline: none; font-size: 1rem; margin-right: 10px; cursor: pointer;">
+                    <option value="default" style="background: #000;">Sort By</option>
+                    <option value="rating" style="background: #000;">Highest Rated</option>
+                    <option value="active" style="background: #000;">Most Active</option>
+                </select>
+
+                <i class="fas fa-location-arrow" id="btn-agents-near-me" title="Find agents near me"
+                    style="color: var(--gold); cursor: pointer; margin-left: 10px;"></i>
+            </div>
+        </div>
+
+        <!-- Local Agents Section -->
+        <div id="local-agents-section" style="display: none; margin-bottom: 60px;">
+            <h2 class="text-gold"
+                style="font-family: 'Playfair Display', serif; margin-bottom: 20px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 10px;">
+                Agents Near You</h2>
+            <div id="local-agents-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+                <!-- Local Agents rendered here -->
+            </div>
+        </div>
+
+        <!-- Certified Agents Section -->
+        <h2 class="text-gold"
+            style="font-family: 'Playfair Display', serif; margin-bottom: 30px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 10px;">
+            Certified Agents</h2>
+        <div id="agents-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-bottom: 60px;">
+            <!-- Agents rendered here -->
+        </div>
+
+        <!-- User Accounts Section -->
+        <h2 class="text-gold"
+            style="font-family: 'Playfair Display', serif; margin-bottom: 30px; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 10px;">
+            Private Sellers & Users</h2>
+        <div id="users-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+            <!-- Users rendered here -->
+        </div>
+    </div>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('agents-grid');
+            const searchInput = document.getElementById('agent-search');
+
+            // Calculate listings count for each agent
+            const agentCounts = {};
+            data.properties.forEach(p => {
+                if (p.owner) {
+                    agentCounts[p.owner] = (agentCounts[p.owner] || 0) + 1;
+                }
+            });
+
+            const containerAgents = document.getElementById('agents-grid');
+            const containerUsers = document.getElementById('users-grid');
+
+            function getCardHTML(agent) {
+                return `
+                    <div class="glass-card agent-card" style="overflow: hidden; text-align: center; padding: 0;">
+                        <div style="height: 300px; overflow: hidden; position: relative;">
+                            <img src="${agent.image}" alt="${agent.name}" class="agent-img" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;">
+                            ${agent.verified ? '<span style="position: absolute; top: 15px; right: 15px; background: var(--gold); color: #000; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                        </div>
+                        <div style="padding: 30px;">
+                            <h3 style="margin-bottom: 5px; font-size: 1.4rem;">${agent.name}</h3>
+                            <p style="color: var(--gold); font-weight: 500; margin-bottom: 15px;">${agent.role}</p>
+                            
+                            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; color: var(--text-muted);">
+                                <span title="Listings"><i class="fas fa-home"></i> ${agentCounts[agent.name] || 0} Listings</span>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; justify-content: center;">
+                                <a href="agent-profile.html?name=${encodeURIComponent(agent.name)}" class="btn btn-gold" style="padding: 8px 15px; font-size: 0.9rem;">View Profile</a>
+                                <a href="mailto:${agent.email}" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem;"><i class="fas fa-envelope"></i> Email</a>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            function renderAgents(agentsList) {
+                const userRoles = ['private seller', 'property owner', 'member'];
+
+                const agents = agentsList.filter(a => !a.role || !userRoles.includes(a.role.toLowerCase().trim()));
+                const users = agentsList.filter(a => a.role && userRoles.includes(a.role.toLowerCase().trim()));
+
+                if (agents.length === 0 && users.length === 0) {
+                    containerAgents.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #aaa; font-size: 1.2rem;">No results found.</p>';
+                    containerUsers.innerHTML = '';
+                    return;
+                }
+
+                containerAgents.innerHTML = agents.length ? agents.map(getCardHTML).join('') : '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No certified agents found.</p>';
+                containerUsers.innerHTML = users.length ? users.map(getCardHTML).join('') : '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">No private sellers found.</p>';
+            }
+
+            // Initial Render
+            renderAgents(data.agents);
+
+            // Filter Logic
+            const locationInput = document.getElementById('agent-location-input');
+            const sortInput = document.getElementById('agent-sort');
+
+            // Helper to get average rating
+            function getAvgRating(agent) {
+                if (!agent.reviews || agent.reviews.length === 0) return 0;
+                const sum = agent.reviews.reduce((acc, curr) => acc + curr.rating, 0);
+                return sum / agent.reviews.length;
+            }
+
+            // Combined Filter & Sort Logic
+            function filterAgents() {
+                const nameTerm = searchInput.value.toLowerCase().trim();
+                const locTerm = locationInput.value.toLowerCase().trim();
+                const sortType = sortInput.value;
+
+                let filtered = data.agents.filter(agent => {
+                    const matchName = (agent.name && agent.name.toLowerCase().includes(nameTerm)) ||
+                        (agent.role && agent.role.toLowerCase().includes(nameTerm));
+
+                    const matchLoc = !locTerm || (agent.location && agent.location.toLowerCase().includes(locTerm));
+
+                    return matchName && matchLoc;
+                });
+
+                // Sort Logic
+                if (sortType === 'rating') {
+                    filtered.sort((a, b) => getAvgRating(b) - getAvgRating(a));
+                } else if (sortType === 'active') {
+                    filtered.sort((a, b) => (agentCounts[b.name] || 0) - (agentCounts[a.name] || 0));
+                }
+
+                renderAgents(filtered);
+            }
+
+            searchInput.addEventListener('input', filterAgents);
+            locationInput.addEventListener('input', filterAgents);
+            sortInput.addEventListener('change', filterAgents);
+
+            // Near Me Logic
+            const btnNearMe = document.getElementById('btn-agents-near-me');
+            const localSection = document.getElementById('local-agents-section');
+            const localGrid = document.getElementById('local-agents-grid');
+
+            if (btnNearMe) {
+                btnNearMe.addEventListener('click', () => {
+                    if (navigator.geolocation) {
+                        btnNearMe.style.opacity = '0.5';
+                        navigator.geolocation.getCurrentPosition((position) => {
+                            const userLat = position.coords.latitude;
+                            const userLng = position.coords.longitude;
+
+                            // Calculate distances and filter nearby (e.g., within 500km)
+                            const nearbyAgents = data.agents.map(agent => {
+                                const agentCopy = { ...agent }; // Create a copy to not mutate original data
+                                if (agentCopy.lat && agentCopy.lng) {
+                                    agentCopy.distance = app.calculateDistance(userLat, userLng, agentCopy.lat, agentCopy.lng);
+                                } else {
+                                    agentCopy.distance = 99999;
+                                }
+                                return agentCopy;
+                            }).filter(a => a.distance < 500).sort((a, b) => a.distance - b.distance);
+
+                            // Render Local Agents
+                            if (nearbyAgents.length > 0) {
+                                localSection.style.display = 'block';
+                                localGrid.innerHTML = nearbyAgents.map(agent => `
+                                        <div class="glass-card agent-card" style="overflow: hidden; text-align: center; padding: 0; border: 1px solid var(--gold);">
+                                            <div style="background: var(--gold); color: #000; padding: 5px; font-weight: bold; font-size: 0.8rem;">
+                                                <i class="fas fa-map-marker-alt"></i> ${Math.round(agent.distance)} km away
+                                            </div>
+                                            <div style="height: 250px; overflow: hidden; position: relative;">
+                                                <img src="${agent.image}" alt="${agent.name}" class="agent-img" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;">
+                                            </div>
+                                            <div style="padding: 20px;">
+                                                <h3 style="margin-bottom: 5px; font-size: 1.2rem;">${agent.name}</h3>
+                                                <p style="color: var(--gold); font-weight: 500; margin-bottom: 15px; font-size: 0.9rem;">${agent.role}</p>
+                                                <div style="display: flex; gap: 10px; justify-content: center;">
+                                                    <a href="agent-profile.html?name=${encodeURIComponent(agent.name)}" class="btn btn-gold" style="padding: 5px 15px; font-size: 0.8rem;">Profile</a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('');
+
+                                // Scroll to section
+                                localSection.scrollIntoView({ behavior: 'smooth' });
+                            } else {
+                                alert('No agents found within 500km.');
+                            }
+
+                            btnNearMe.style.opacity = '1';
+
+                        }, (error) => {
+                            alert('Error getting location: ' + error.message);
+                            btnNearMe.style.opacity = '1';
+                        });
+                    } else {
+                        alert("Geolocation is not supported by this browser.");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stay Details | Pat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="navbar-container"></div>
+
+    <div id="details-container" style="min-height: 80vh; padding-top: 100px;">
+        <!-- Content injected by JS -->
+    </div>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = parseInt(params.get('id'));
+            const stay = data.stays.find(s => s.id === id);
+
+            if (!stay) {
+                document.getElementById('details-container').innerHTML = '<div class="container text-center" style="padding: 100px;"><h2>Stay Not Found</h2><a href="stays.html" class="btn btn-gold">Back to Stays</a></div>';
+                return;
+            }
+
+            document.title = stay.title + ' | Pat';
+
+            const html = `
+            <div class="container">
+                <a href="stays.html" style="color: var(--text-muted); margin-bottom: 20px; display: inline-block;"><i class="fas fa-arrow-left"></i> Back to Stays</a>
+                
+                <h1 style="font-size: 2.5rem; margin-bottom: 10px;">${stay.title} <span style="font-size: 1rem; vertical-align: middle; background: var(--gold); color: #000; padding: 2px 8px; border-radius: 4px;"><i class="fas fa-star" style="font-size: 0.8rem;"></i> ${stay.rating}</span></h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 30px;"><i class="fas fa-map-marker-alt"></i> ${stay.location}</p>
+
+                <div class="glass-card" style="padding: 0; overflow: hidden; margin-bottom: 40px;">
+                    <img src="${stay.image}" alt="${stay.title}" style="width: 100%; max-height: 600px; object-fit: cover;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px;">
+                    <div>
+                        <div class="glass-card" style="margin-bottom: 30px; display: flex; justify-content: space-around; text-align: center;">
+                            <div>
+                                <i class="fas fa-user-friends text-gold" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+                                <p>Up to ${stay.guests} Guests</p>
+                            </div>
+                            <div>
+                                <i class="fas fa-wifi text-gold" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+                                <p>Free Wifi</p>
+                            </div>
+                            <div>
+                                <i class="fas fa-swimming-pool text-gold" style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+                                <p>Pool Access</p>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" style="margin-bottom: 30px;">
+                            <h3 style="margin-bottom: 20px;">About this stay</h3>
+                            <p style="color: var(--text-muted); line-height: 1.8;">Escape to ${stay.title}, a sanctuary of peace and luxury in ${stay.location}. Designed for the ultimate relaxation, this property offers premium bedding, concierge service, and exclusive access to local experiences.</p>
+                        </div>
+                        
+                        <!-- Reviews Section -->
+                        <div class="glass-card" style="margin-bottom: 30px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="margin: 0;">Guest Reviews</h3>
+                                <span id="stay-rating-badge" style="background: var(--gold); color: #000; padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">
+                                    <i class="fas fa-star"></i> 5.0
+                                </span>
+                            </div>
+                            
+                            <div id="reviews-list" style="margin-bottom: 30px;">
+                                <!-- Reviews injected here -->
+                            </div>
+
+                            <hr style="border-color: rgba(255,255,255,0.1); margin-bottom: 20px;">
+
+                            <h4>Leave a Review</h4>
+                            <form id="review-form" style="margin-top: 15px;">
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; color: #aaa; margin-bottom: 5px;">Your Rating</label>
+                                    <div class="rating-stars" style="color: var(--gold); font-size: 1.2rem; cursor: pointer;">
+                                        <i class="far fa-star" data-value="1"></i>
+                                        <i class="far fa-star" data-value="2"></i>
+                                        <i class="far fa-star" data-value="3"></i>
+                                        <i class="far fa-star" data-value="4"></i>
+                                        <i class="far fa-star" data-value="5"></i>
+                                        <input type="hidden" id="rating-input" required>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 15px;">
+                                    <label style="display: block; color: #aaa; margin-bottom: 5px;">Comment</label>
+                                    <textarea id="comment-input" rows="3" required placeholder="Share your experience..." style="width: 100%; padding: 10px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-gold">Submit Review</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="glass-card" style="position: sticky; top: 100px;">
+                            <h3 style="color: var(--gold); margin-bottom: 10px;">${stay.price} <span style="font-size: 1rem; color: var(--text-color);">/ night</span></h3>
+                            
+                            <hr style="border-color: rgba(255,255,255,0.1); margin-bottom: 20px;">
+                            
+                            <form>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                                    <div>
+                                        <label style="font-size: 0.8rem; color: #aaa;">Check-in</label>
+                                        <input type="date" style="width: 100%; padding: 8px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 0.8rem; color: #aaa;">Check-out</label>
+                                        <input type="date" style="width: 100%; padding: 8px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                                    </div>
+                                </div>
+                                <select style="width: 100%; padding: 10px; margin-bottom: 15px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                                    <option style="color: #000;">1 Guest</option>
+                                    <option style="color: #000;">2 Guests</option>
+                                    <option style="color: #000;">3 Guests</option>
+                                    <option style="color: #000;">4+ Guests</option>
+                                </select>
+                                <button type="button" class="btn btn-gold" style="width: 100%;">Book Now</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+
+            document.getElementById('details-container').innerHTML = html;
+
+            // --- Rating & Review Logic ---
+            const reviewsList = document.getElementById('reviews-list');
+            const ratingBadge = document.getElementById('stay-rating-badge');
+            const stars = document.querySelectorAll('.rating-stars i');
+            const ratingInput = document.getElementById('rating-input');
+
+            function renderReviews() {
+                // Ensure reviews array exists
+                if (!stay.reviews) stay.reviews = [];
+
+                const avg = calculateAverage(stay.reviews);
+                ratingBadge.innerHTML = `<i class="fas fa-star"></i> ${avg} / 5 • ${stay.reviews.length} Reviews`;
+
+                if (stay.reviews.length === 0) {
+                    reviewsList.innerHTML = '<p style="color: #aaa; font-style: italic;">No reviews yet. Be the first to leave one!</p>';
+                    return;
+                }
+
+                reviewsList.innerHTML = stay.reviews.map(r => `
+                    <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <strong style="color: var(--text-color);">${r.user}</strong>
+                            <span style="color: #aaa; font-size: 0.8rem;">${r.date}</span>
+                        </div>
+                        <div style="color: var(--gold); font-size: 0.9rem; margin-bottom: 8px;">
+                            ${getStarDisplay(r.rating)}
+                        </div>
+                        <p style="margin: 0; font-size: 0.95rem; color: #ddd;">${r.comment}</p>
+                    </div>
+                `).join('');
+            }
+
+            function calculateAverage(reviews) {
+                if (!reviews || reviews.length === 0) return '0.0';
+                const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+                return (sum / reviews.length).toFixed(1);
+            }
+
+            function getStarDisplay(rating) {
+                let stars = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= rating) stars += '<i class="fas fa-star"></i>';
+                    else if (i - 0.5 === rating) stars += '<i class="fas fa-star-half-alt"></i>';
+                    else stars += '<i class="far fa-star"></i>';
+                }
+                return stars;
+            }
+
+            // Init reviews
+            renderReviews();
+
+            // Star Rating Form Logic
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const value = star.getAttribute('data-value');
+                    ratingInput.value = value;
+                    updateStarVisuals(value);
+                });
+            });
+
+            function updateStarVisuals(value) {
+                stars.forEach(s => {
+                    if (s.getAttribute('data-value') <= value) {
+                        s.classList.remove('far');
+                        s.classList.add('fas');
+                    } else {
+                        s.classList.remove('fas');
+                        s.classList.add('far');
+                    }
+                });
+            }
+
+            // Handle Review Submit
+            document.getElementById('review-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const user = auth.getCurrentUser();
+                const commenter = user ? user.name : "Guest User";
+                const rating = parseFloat(ratingInput.value);
+                const comment = document.getElementById('comment-input').value;
+
+                if (!rating) {
+                    alert("Please select a star rating.");
+                    return;
+                }
+
+                const newReview = {
+                    user: commenter,
+                    rating: rating,
+                    comment: comment,
+                    date: new Date().toISOString().split('T')[0]
+                };
+
+                stay.reviews.unshift(newReview); // Add to top
+                renderReviews(); // Re-render list and average
+
+                // Clear form
+                document.getElementById('review-form').reset();
+                updateStarVisuals(0);
+                alert("Thank you for your feedback!");
+            });
+        });
+    </script>
+</body>
+
+</html>

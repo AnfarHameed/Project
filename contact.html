@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Pat</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="navbar-container"></div>
+
+    <div class="container" style="padding-top: 120px; padding-bottom: 60px;">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 class="text-gold">Get in Touch</h1>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">We are here to assist you with all
+                your luxury real estate needs. Reach out to our concierge team today.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
+            <div class="glass-card">
+                <h3 style="margin-bottom: 30px;">Send a Message</h3>
+                <form>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: #aaa; margin-bottom: 5px;">Name</label>
+                        <input type="text" class="form-control"
+                            style="width: 100%; padding: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: #aaa; margin-bottom: 5px;">Email</label>
+                        <input type="email" class="form-control"
+                            style="width: 100%; padding: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: #aaa; margin-bottom: 5px;">Subject</label>
+                        <input type="text" class="form-control"
+                            style="width: 100%; padding: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: #aaa; margin-bottom: 5px;">Message</label>
+                        <textarea rows="5" class="form-control"
+                            style="width: 100%; padding: 12px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 5px;"></textarea>
+                    </div>
+                    <button type="button" class="btn btn-gold" style="width: 100%;">Send Message</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="glass-card" style="margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 20px;">Contact Information</h3>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 20px; display: flex; align-items: start; gap: 15px;">
+                            <i class="fas fa-map-marker-alt text-gold" style="margin-top: 5px;"></i>
+                            <div>
+                                <h4 style="margin: 0 0 5px 0;">Headquarters</h4>
+                                <p style="color: #ccc;">Safa building, Thurakkal, Manjeri<br>Malappuram, Kerala — 676123</p>
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+                            <i class="fas fa-phone text-gold"></i>
+                            <div>
+                                <h4 style="margin: 0 0 5px 0;">Phone</h4>
+                                <p style="color: #ccc;">+91 9037388853</p>
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+                            <i class="fas fa-envelope text-gold"></i>
+                            <div>
+                                <h4 style="margin: 0 0 5px 0;">Email</h4>
+                                <p style="color: #ccc;">in.studiopat@gmail.com</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="glass-card"
+                    style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                    <p style="color: #aaa;">[Interactive Map Placeholder]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget Container -->
+    <div id="chat-container"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/chat.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>
